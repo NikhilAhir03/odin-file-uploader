@@ -1,0 +1,12 @@
+<%- include('partials/header') %>
+<section class="card narrow center">
+  <% if (expired) { %>
+    <h1>This link has expired</h1>
+    <p>The person who shared this folder set the link to stop working after a while. Ask them for a new one.</p>
+  <% } else { %>
+    <h1>Link not found</h1>
+    <p>This share link does not exist. It may have been turned off by the person who shared it.</p>
+  <% } %>
+  <a class="button secondary" href="/">Go to Cubby</a>
+</section>
+<%- include('partials/footer') %>

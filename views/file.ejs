@@ -1,0 +1,61 @@
+<%- include('partials/header') %>
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="/">My files</a>
+  <span aria-hidden="true">/</span>
+  <% if (file.folderId) { %>
+    <a href="/folders/<%= file.folderId %>"><%= file.folderName %></a>
+    <span aria-hidden="true">/</span>
+  <% } %>
+  <span aria-current="page"><%= file.name %></span>
+</nav>
+<section class="card file-details">
+  <div class="file-title">
+    <span class="badge large" aria-hidden="true"><%= fileBadge(file.name) %></span>
+    <h1><%= file.name %></h1>
+  </div>
+  <dl class="details">
+    <div>
+      <dt>Size</dt>
+      <dd><%= formatBytes(file.size) %> <span class="muted">(<%= file.size.toLocaleString('en-US') %> bytes)</span></dd>
+    </div>
+    <div>
+      <dt>Type</dt>
+      <dd><%= file.mimeType %></dd>
+    </div>
+    <div>
+      <dt>Uploaded</dt>
+      <dd><time datetime="<%= new Date(file.createdAt).toISOString() %>"><%= formatDate(file.createdAt) %></time></dd>
+    </div>
+    <div>
+      <dt>Folder</dt>
+      <dd>
+        <% if (file.folderId) { %>
+          <a href="/folders/<%= file.folderId %>"><%= file.folderName %></a>
+        <% } else { %>
+          None
+        <% } %>
+      </dd>
+    </div>
+  </dl>
+  <a class="button" href="/files/<%= file.id %>/download">Download</a>
+</section>
+<div class="card-row">
+  <form class="card" method="POST" action="/files/<%= file.id %>/move">
+    <h2>Move</h2>
+    <label for="move-folder">Folder</label>
+    <select id="move-folder" name="folderId">
+      <option value=""<%= file.folderId ? '' : ' selected' %>>No folder</option>
+      <% folders.forEach((choice) => { %>
+        <option value="<%= choice.id %>"<%= choice.id === file.folderId ? ' selected' : '' %>><%= choice.name %></option>
+      <% }) %>
+    </select>
+    <button class="button secondary" type="submit">Move file</button>
+  </form>
+  <form class="card" method="POST" action="/files/<%= file.id %>/delete"
+        onsubmit="return confirm('Delete this file? This cannot be undone.');">
+    <h2>Delete</h2>
+    <p class="hint">Removes the file from Cubby for good.</p>
+    <button class="button danger" type="submit">Delete file</button>
+  </form>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,39 @@
+<% if (files.length === 0) { %>
+  <p class="empty"><%= emptyText %></p>
+<% } else { %>
+  <div class="table-wrap">
+    <table class="file-table">
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Size</th>
+          <th scope="col">Uploaded</th>
+          <th scope="col"><span class="visually-hidden">Download</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% files.forEach((file) => { %>
+          <tr>
+            <td>
+              <div class="file-name">
+                <span class="badge" aria-hidden="true"><%= fileBadge(file.name) %></span>
+                <% if (linkToDetails) { %>
+                  <a href="/files/<%= file.id %>"><%= file.name %></a>
+                <% } else { %>
+                  <span><%= file.name %></span>
+                <% } %>
+              </div>
+            </td>
+            <td class="nowrap"><%= formatBytes(file.size) %></td>
+            <td class="nowrap">
+              <time datetime="<%= new Date(file.createdAt).toISOString() %>"><%= formatDate(file.createdAt) %></time>
+            </td>
+            <td class="actions">
+              <a class="button small secondary" href="<%= downloadUrl(file) %>">Download<span class="visually-hidden"> <%= file.name %></span></a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>

@@ -1,0 +1,18 @@
+<form class="card upload-form" method="POST" action="/files" enctype="multipart/form-data">
+  <h2>Upload a file</h2>
+  <% if (locals.folder) { %>
+    <input type="hidden" name="folderId" value="<%= folder.id %>">
+  <% } else if (locals.folders && folders.length > 0) { %>
+    <label for="upload-folder">Folder</label>
+    <select id="upload-folder" name="folderId">
+      <option value="">No folder</option>
+      <% folders.forEach((choice) => { %>
+        <option value="<%= choice.id %>"><%= choice.name %></option>
+      <% }) %>
+    </select>
+  <% } %>
+  <label for="upload-file">File</label>
+  <input id="upload-file" type="file" name="file" accept="<%= uploadLimits.accept %>" required>
+  <p class="hint">Up to <%= uploadLimits.maxSize %>. Allowed types: <%= uploadLimits.allowedTypes %>.</p>
+  <button class="button" type="submit">Upload</button>
+</form>

@@ -1,0 +1,19 @@
+<%- include('partials/header') %>
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Shared folder</p>
+    <h1><%= link.folderName %></h1>
+    <p class="muted">
+      Shared by <strong><%= link.ownerName %></strong>
+      &middot; this link expires <%= formatDate(link.expiresAt) %>
+    </p>
+  </div>
+</div>
+<section aria-label="Files in this folder">
+  <%- include('partials/file-table', {
+    linkToDetails: false,
+    downloadUrl: (file) => `/share/${link.id}/files/${file.id}/download`,
+    emptyText: 'This folder is empty.',
+  }) %>
+</section>
+<%- include('partials/footer') %>

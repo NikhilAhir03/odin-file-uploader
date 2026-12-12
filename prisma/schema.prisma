@@ -1,0 +1,72 @@
+// Learn more about the Prisma schema: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique @db.VarChar(30)
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  folders      Folder[]
+  files        File[]
+
+  @@map("users")
+}
+
+model Folder {
+  id         Int         @id @default(autoincrement())
+  name       String      @db.VarChar(60)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  owner      User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  ownerId    Int         @map("owner_id")
+  files      File[]
+  shareLinks ShareLink[]
+
+  @@unique([ownerId, name])
+  @@map("folders")
+}
+
+model File {
+  id         Int      @id @default(autoincrement())
+  name       String   @db.VarChar(255)
+  size       Int
+  mimeType   String   @map("mime_type") @db.VarChar(100)
+  // Where the file is kept: a path in the uploads folder or in the Supabase bucket
+  storageKey String   @unique @map("storage_key")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  owner      User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  ownerId    Int      @map("owner_id")
+  folder     Folder?  @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  folderId   Int?     @map("folder_id")
+
+  @@index([ownerId, folderId])
+  @@map("files")
+}
+
+model ShareLink {
+  id        String   @id @default(uuid()) @db.Uuid
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  folder    Folder   @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  folderId  Int      @map("folder_id")
+
+  @@index([folderId])
+  @@map("share_links")
+}
+
+// Used by @quixo3/prisma-session-store to keep login sessions
+model Session {
+  id        String   @id
+  sid       String   @unique
+  data      String
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@map("sessions")
+}

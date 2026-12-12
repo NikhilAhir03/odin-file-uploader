@@ -1,0 +1,21 @@
+<%- include('partials/header') %>
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="/">My files</a>
+  <span aria-hidden="true">/</span>
+  <a href="/folders/<%= folder.id %>"><%= folder.name %></a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">Rename</span>
+</nav>
+<section class="card narrow">
+  <h1>Rename folder</h1>
+  <%- include('partials/errors') %>
+  <form class="stacked-form" method="POST" action="/folders/<%= folder.id %>/edit">
+    <label for="name">Folder name</label>
+    <input id="name" name="name" value="<%= name %>" maxlength="60" required>
+    <div class="button-row">
+      <button class="button" type="submit">Save</button>
+      <a class="button secondary" href="/folders/<%= folder.id %>">Cancel</a>
+    </div>
+  </form>
+</section>
+<%- include('partials/footer') %>

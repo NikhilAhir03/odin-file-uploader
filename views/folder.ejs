@@ -1,0 +1,64 @@
+<%- include('partials/header') %>
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="/">My files</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page"><%= folder.name %></span>
+</nav>
+<div class="page-heading">
+  <h1><%= folder.name %></h1>
+  <div class="button-row">
+    <a class="button small secondary" href="/folders/<%= folder.id %>/edit">Rename</a>
+    <form method="POST" action="/folders/<%= folder.id %>/delete"
+          onsubmit="return confirm('Delete this folder and all of its files? This cannot be undone.');">
+      <button class="button small danger" type="submit">Delete folder</button>
+    </form>
+  </div>
+</div>
+<div class="layout">
+  <div class="side">
+    <%- include('partials/upload-form') %>
+    <section class="card" id="sharing" aria-labelledby="sharing-heading">
+      <h2 id="sharing-heading">Share this folder</h2>
+      <p class="hint">Anyone with a link can see and download the files in this folder until the link expires.</p>
+      <form method="POST" action="/folders/<%= folder.id %>/share">
+        <label for="duration">Link works for</label>
+        <div class="field-row">
+          <select id="duration" name="duration">
+            <% Object.entries(durations).forEach(([value, duration]) => { %>
+              <option value="<%= value %>"<%= value === '7d' ? ' selected' : '' %>><%= duration.label %></option>
+            <% }) %>
+          </select>
+          <button class="button secondary" type="submit">Create link</button>
+        </div>
+      </form>
+      <% if (shareLinks.length > 0) { %>
+        <ul class="share-links">
+          <% shareLinks.forEach((link, index) => { %>
+            <li>
+              <label class="visually-hidden" for="share-link-<%= index %>">Share link <%= index + 1 %></label>
+              <input id="share-link-<%= index %>" class="share-url" type="text" value="<%= link.url %>" readonly
+                     onfocus="this.select()">
+              <div class="share-meta">
+                <span>Expires <%= formatDate(link.expiresAt) %></span>
+                <form method="POST" action="/folders/<%= folder.id %>/share/<%= link.id %>/delete">
+                  <button class="link-button danger-text" type="submit">Stop sharing</button>
+                </form>
+              </div>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+  </div>
+  <div class="content">
+    <section aria-labelledby="files-heading">
+      <h2 id="files-heading">Files</h2>
+      <%- include('partials/file-table', {
+        linkToDetails: true,
+        downloadUrl: (file) => `/files/${file.id}/download`,
+        emptyText: 'This folder is empty. Upload a file to add it here.',
+      }) %>
+    </section>
+  </div>
+</div>
+<%- include('partials/footer') %>
